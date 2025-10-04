@@ -1,0 +1,1006 @@
+---------------- CODIGO 1 -------------------
+
+from abc import ABC, abstractmethod
+from datetime import datetime
+
+# Clase abstracta: Abstracción
+class Persona(ABC):
+    def __init__(self, codigo: str, nombre: str):
+        self.__codigo = codigo
+        self.__nombre = nombre
+
+    def get_codigo(self) -> str:
+        return self.__codigo
+
+    def get_nombre(self) -> str:
+        return self.__nombre
+
+    @abstractmethod
+    def mostrar_info(self):
+        pass
+
+
+# Clase concreta: Herencia de Persona -> Empleado
+class Empleado(Persona):
+    def __init__(self, codigo: str, nombre: str):
+        super().__init__(codigo, nombre)
+        self.__hora_entrada = None
+        self.__hora_salida = None
+
+    def registrar_entrada(self):
+        self.__hora_entrada = datetime.now()
+        print(f"✅ Entrada registrada para {self.get_nombre()} a las {self.__hora_entrada.strftime('%H:%M:%S')}")
+
+    def registrar_salida(self):
+        if self.__hora_entrada is None:
+            print(f"❌ {self.get_nombre()} no ha registrado entrada.")
+            return
+        self.__hora_salida = datetime.now()
+        print(f"✅ Salida registrada para {self.get_nombre()} a las {self.__hora_salida.strftime('%H:%M:%S')}")
+
+    def mostrar_info(self):
+        entrada = self.__hora_entrada.strftime('%H:%M:%S') if self.__hora_entrada else "No registrada"
+        salida = self.__hora_salida.strftime('%H:%M:%S') if self.__hora_salida else "No registrada"
+        return f"{self.get_nombre()} ({self.get_codigo()}) - Entrada: {entrada}, Salida: {salida}"
+
+
+# Sistema de registro de empleados
+class RegistroEmpleados:
+    def __init__(self):
+        self.empleados: list[Empleado] = []
+
+    def adicionar_empleado(self, codigo: str, nombre: str):
+        # Si ya existe empleado con ese código, reutilizarlo
+        empleado = next((e for e in self.empleados if e.get_codigo() == codigo), None)
+        if empleado is None:
+            empleado = Empleado(codigo, nombre)
+            self.empleados.append(empleado)
+        return empleado
+
+    def listar_empleados(self):
+        for e in self.empleados:
+            print(" -", e.mostrar_info())
+
+
+# Programa principal
+def main():
+    registro = RegistroEmpleados()
+
+    while True:
+        print("\n--- Sistema de Control de Empleados ---")
+        print("1. Registrar entrada")
+        print("2. Registrar salida")
+        print("3. Listar empleados")
+        print("4. Salir")
+
+        opcion = input("Seleccione una opción: ")
+
+        if opcion == "1":
+            codigo = input("Digite el código del empleado: ")
+            nombre = input("Digite el nombre del empleado: ")
+            empleado = registro.adicionar_empleado(codigo, nombre)
+            empleado.registrar_entrada()
+
+        elif opcion == "2":
+            codigo = input("Digite el código del empleado: ")
+            empleado = next((e for e in registro.empleados if e.get_codigo() == codigo), None)
+            if empleado:
+                empleado.registrar_salida()
+            else:
+                print("❌ Empleado no encontrado.")
+
+        elif opcion == "3":
+            print("\n--- Lista de Empleados ---")
+            registro.listar_empleados()
+
+        elif opcion == "4":
+            print("Saliendo del sistema...")
+            break
+
+        else:
+            print("❌ Opción inválida. Intente nuevamente.")
+
+
+if __name__ == "__main__":
+    main()
+
+--------------- CODIGO 2 --------------------------
+
+from datetime import datetime
+
+# Clase Persona
+class Persona:
+    def __init__(self, codigo: str, nombre: str):
+        self.codigo = codigo
+        self.nombre = nombre
+
+    def mostrar_info(self) -> str:
+        return f"{self.nombre} ({self.codigo})"
+
+# Clase Empleado (hereda de Persona)
+class Empleado(Persona):
+    def __init__(self, codigo: str, nombre: str, salario: float):
+        super().__init__(codigo, nombre)
+        self.salario = salario
+        self.hora_entrada = None
+        self.hora_salida = None
+
+    def registrar_entrada(self):
+        self.hora_entrada = datetime.now()
+        print(f"✅ Entrada registrada para {self.nombre} a las {self.hora_entrada.strftime('%H:%M:%S')}")
+
+    def registrar_salida(self):
+        if self.hora_entrada is None:
+            print(f"❌ {self.nombre} no ha registrado entrada.")
+            return
+        self.hora_salida = datetime.now()
+        print(f"✅ Salida registrada para {self.nombre} a las {self.hora_salida.strftime('%H:%M:%S')}")
+
+    def mostrar_info(self) -> str:
+        entrada = self.hora_entrada.strftime('%H:%M:%S') if self.hora_entrada else "No registrada"
+        salida = self.hora_salida.strftime('%H:%M:%S') if self.hora_salida else "No registrada"
+        return f"{self.nombre} ({self.codigo}) - Salario: {self.salario}, Entrada: {entrada}, Salida: {salida}"
+
+# Clase Empresa (contenedor de empleados)
+class Empresa:
+    def __init__(self, nombre: str):
+        self.nombre = nombre
+        self.empleados: list[Empleado] = []
+
+    def adicionar_empleado(self, codigo: str, nombre: str, salario: float):
+        emp = Empleado(codigo, nombre, salario)
+        self.empleados.append(emp)
+
+    def calcular_promedio_salarial(self) -> float:
+        if not self.empleados:
+            return 0
+        return sum(e.salario for e in self.empleados) / len(self.empleados)
+
+    def listar_empleados(self):
+        print(f"\n📄 Lista de Empleados en {self.nombre}:")
+        for emp in self.empleados:
+            print(" -", emp.mostrar_info())
+
+    def registrar_entrada(self, codigo: str):
+        empleado = next((e for e in self.empleados if e.codigo == codigo), None)
+        if empleado:
+            empleado.registrar_entrada()
+        else:
+            print("❌ Empleado no encontrado.")
+
+    def registrar_salida(self, codigo: str):
+        empleado = next((e for e in self.empleados if e.codigo == codigo), None)
+        if empleado:
+            empleado.registrar_salida()
+        else:
+            print("❌ Empleado no encontrado.")
+
+# Programa principal
+def main():
+    empresa = Empresa("Mi Empresa S.A.S.")
+
+    n = int(input("Digite la cantidad de empleados: "))
+    for _ in range(n):
+        codigo = input("Código: ")
+        nombre = input("Nombre: ")
+        salario = float(input("Salario: "))
+        empresa.adicionar_empleado(codigo, nombre, salario)
+
+    while True:
+        print("\n--- Menú de Registro de Empleados ---")
+        print("1. Registrar entrada")
+        print("2. Registrar salida")
+        print("3. Listar empleados")
+        print("4. Mostrar promedio salarial")
+        print("5. Salir")
+        opcion = input("Seleccione una opción: ")
+
+        if opcion == "1":
+            codigo = input("Ingrese código del empleado: ")
+            empresa.registrar_entrada(codigo)
+        elif opcion == "2":
+            codigo = input("Ingrese código del empleado: ")
+            empresa.registrar_salida(codigo)
+        elif opcion == "3":
+            empresa.listar_empleados()
+        elif opcion == "4":
+            print(f"\n📊 Promedio salarial: {empresa.calcular_promedio_salarial():.2f}")
+        elif opcion == "5":
+            print("Saliendo del sistema...")
+            break
+        else:
+            print("❌ Opción inválida. Intente nuevamente.")
+
+if __name__ == "__main__":
+    main()
+
+------------------------ CODIGO 3 ----------------
+
+from abc import ABC, abstractmethod
+from datetime import datetime
+from decimal import Decimal
+
+# Clase abstracta
+class Empleado(ABC):
+    def __init__(self, identificacion: str, nombre: str):
+        self.identificacion = identificacion
+        self.nombre = nombre
+        self.horas_trabajadas: Decimal = Decimal(0)
+
+    @abstractmethod
+    def calcular_salario(self) -> Decimal:
+        pass
+
+    def registrar_entrada(self):
+        self.__entrada = datetime.now()
+        print(f"✅ {self.nombre} registró entrada a las {self.__entrada.strftime('%H:%M:%S')}")
+
+    def registrar_salida(self):
+        if not hasattr(self, "_Empleado__entrada"):
+            print(f"❌ {self.nombre} no ha registrado entrada.")
+            return
+        salida = datetime.now()
+        tiempo_trabajado = salida - self.__entrada
+        horas_decimal = Decimal(tiempo_trabajado.total_seconds() / 3600)
+        self.horas_trabajadas += horas_decimal
+        print(f"✅ {self.nombre} registró salida a las {salida.strftime('%H:%M:%S')} (Horas trabajadas: {horas_decimal:.2f})")
+
+    def mostrar_info(self):
+        return f"{self.nombre} ({self.identificacion}) - Horas trabajadas: {self.horas_trabajadas:.2f}"
+
+# Tipos de empleados
+class EmpleadoSueldoFijo(Empleado):
+    def __init__(self, identificacion: str, nombre: str, sueldo_fijo: Decimal):
+        super().__init__(identificacion, nombre)
+        self.sueldo_fijo = Decimal(sueldo_fijo)
+
+    def calcular_salario(self) -> Decimal:
+        return self.sueldo_fijo
+
+class EmpleadoXHora(Empleado):
+    def __init__(self, identificacion: str, nombre: str, sueldo_x_hora: Decimal):
+        super().__init__(identificacion, nombre)
+        self.sueldo_x_hora = Decimal(sueldo_x_hora)
+
+    def calcular_salario(self) -> Decimal:
+        return self.horas_trabajadas * self.sueldo_x_hora
+
+class EmpleadoXComision(Empleado):
+    def __init__(self, identificacion: str, nombre: str, sueldo_basico: Decimal, porcentaje: Decimal, ventas_totales: Decimal):
+        super().__init__(identificacion, nombre)
+        self.sueldo_basico = Decimal(sueldo_basico)
+        p = Decimal(porcentaje)
+        self.porcentaje = (p / 100) if p > 1 else p
+        self.ventas_totales = Decimal(ventas_totales)
+
+    def calcular_salario(self) -> Decimal:
+        return self.sueldo_basico + (self.porcentaje * self.ventas_totales)
+
+# Empresa que maneja empleados
+class Empresa:
+    def __init__(self, nit: str, nombre: str):
+        self.nit = nit
+        self.nombre = nombre
+        self.empleados: list[Empleado] = []
+
+    def adicionar_empleado(self, empleado: Empleado):
+        self.empleados.append(empleado)
+
+    def listar_empleados(self):
+        for e in self.empleados:
+            print(" -", e.mostrar_info())
+
+    def calcular_nomina_total(self):
+        print("\n📄 Reporte de nómina:")
+        total = Decimal(0)
+        for e in self.empleados:
+            salario = e.calcular_salario()
+            print(f" - {e.nombre} ({e.identificacion}) → Salario: {salario:.2f}")
+            total += salario
+        print(f"\n💰 Nómina total: {total:.2f}")
+
+# Programa principal
+def main():
+    empresa = Empresa("123", "Acme Inc.")
+
+    # Crear empleados de ejemplo
+    empresa.adicionar_empleado(EmpleadoSueldoFijo("001", "Ana", Decimal(1500)))
+    empresa.adicionar_empleado(EmpleadoXHora("002", "Luis", Decimal(20)))
+    empresa.adicionar_empleado(EmpleadoXComision("003", "Marta", Decimal(500), Decimal(10), Decimal(2000)))
+
+    # Menu de registro
+    while True:
+        print("\n--- Registro de Empleados ---")
+        print("1. Registrar entrada")
+        print("2. Registrar salida")
+        print("3. Listar empleados y horas trabajadas")
+        print("4. Calcular nómina")
+        print("5. Salir")
+        opcion = input("Seleccione una opción: ")
+
+        if opcion == "1":
+            codigo = input("Ingrese código del empleado: ")
+            empleado = next((e for e in empresa.empleados if e.identificacion == codigo), None)
+            if empleado:
+                empleado.registrar_entrada()
+            else:
+                print("❌ Empleado no encontrado.")
+
+        elif opcion == "2":
+            codigo = input("Ingrese código del empleado: ")
+            empleado = next((e for e in empresa.empleados if e.identificacion == codigo), None)
+            if empleado:
+                empleado.registrar_salida()
+            else:
+                print("❌ Empleado no encontrado.")
+
+        elif opcion == "3":
+            empresa.listar_empleados()
+
+        elif opcion == "4":
+            empresa.calcular_nomina_total()
+
+        elif opcion == "5":
+            print("Saliendo del sistema...")
+            break
+
+        else:
+            print("❌ Opción inválida. Intente nuevamente.")
+
+if __name__ == "__main__":
+    main()
+
+---------------------------- CODIGO 4 --------------------------
+
+import json
+from abc import ABC, abstractmethod
+from datetime import datetime
+
+# --- Clase abstracta (Abstracción) ---
+class Empleado(ABC):
+    def __init__(self, codigo: str, nombre: str):
+        self._codigo = codigo
+        self._nombre = nombre
+        self._hora_entrada = None
+        self._hora_salida = None
+
+    @property
+    def codigo(self):
+        return self._codigo
+
+    @property
+    def nombre(self):
+        return self._nombre
+
+    def registrar_entrada(self):
+        self._hora_entrada = datetime.now()
+        print(f"✅ Entrada registrada para {self._nombre} a las {self._hora_entrada.strftime('%H:%M:%S')}")
+
+    def registrar_salida(self):
+        if not self._hora_entrada:
+            print(f"❌ {self._nombre} no ha registrado entrada.")
+            return
+        self._hora_salida = datetime.now()
+        print(f"✅ Salida registrada para {self._nombre} a las {self._hora_salida.strftime('%H:%M:%S')}")
+
+    @abstractmethod
+    def calcular_pago(self) -> float:
+        pass
+
+    @abstractmethod
+    def to_dict(self) -> dict:
+        """Convierte el objeto a un diccionario para persistencia"""
+        pass
+
+    @staticmethod
+    @abstractmethod
+    def from_dict(data: dict):
+        """Crea el objeto desde un diccionario"""
+        pass
+
+    def __str__(self):
+        entrada = self._hora_entrada.strftime('%H:%M:%S') if self._hora_entrada else "No registrada"
+        salida = self._hora_salida.strftime('%H:%M:%S') if self._hora_salida else "No registrada"
+        return f"{self._nombre} (Código: {self._codigo}) - Entrada: {entrada}, Salida: {salida}"
+
+
+# --- Subclases (Herencia + Polimorfismo) ---
+class EmpleadoFijo(Empleado):
+    def __init__(self, codigo: str, nombre: str, salario: float):
+        super().__init__(codigo, nombre)
+        self._salario = salario
+
+    def calcular_pago(self) -> float:
+        return self._salario
+
+    def to_dict(self) -> dict:
+        return {
+            "tipo": "fijo",
+            "codigo": self._codigo,
+            "nombre": self._nombre,
+            "salario": self._salario
+        }
+
+    @staticmethod
+    def from_dict(data: dict):
+        return EmpleadoFijo(data["codigo"], data["nombre"], data["salario"])
+
+
+class EmpleadoPorHora(Empleado):
+    def __init__(self, codigo: str, nombre: str, horas: float, valor_hora: float):
+        super().__init__(codigo, nombre)
+        self._horas = horas
+        self._valor_hora = valor_hora
+
+    def calcular_pago(self) -> float:
+        return self._horas * self._valor_hora
+
+    def to_dict(self) -> dict:
+        return {
+            "tipo": "hora",
+            "codigo": self._codigo,
+            "nombre": self._nombre,
+            "horas": self._horas,
+            "valor_hora": self._valor_hora
+        }
+
+    @staticmethod
+    def from_dict(data: dict):
+        return EmpleadoPorHora(data["codigo"], data["nombre"], data["horas"], data["valor_hora"])
+
+
+class EmpleadoComision(Empleado):
+    def __init__(self, codigo: str, nombre: str, salario_base: float, comision: float):
+        super().__init__(codigo, nombre)
+        self._salario_base = salario_base
+        self._comision = comision  # porcentaje
+
+    def calcular_pago(self) -> float:
+        return self._salario_base + self._salario_base * (self._comision / 100)
+
+    def to_dict(self) -> dict:
+        return {
+            "tipo": "comision",
+            "codigo": self._codigo,
+            "nombre": self._nombre,
+            "salario_base": self._salario_base,
+            "comision": self._comision
+        }
+
+    @staticmethod
+    def from_dict(data: dict):
+        return EmpleadoComision(data["codigo"], data["nombre"], data["salario_base"], data["comision"])
+
+
+# --- Clase Empresa con persistencia ---
+class Empresa:
+    def __init__(self, nombre: str):
+        self._nombre = nombre
+        self._empleados: list[Empleado] = []
+
+    def agregar_empleado(self, empleado: Empleado):
+        self._empleados.append(empleado)
+
+    def listar_empleados(self):
+        for emp in self._empleados:
+            print(f"- {emp}: Pago = {emp.calcular_pago():.2f}")
+
+    def registrar_entrada(self, codigo):
+        emp = next((e for e in self._empleados if e.codigo == codigo), None)
+        if emp:
+            emp.registrar_entrada()
+        else:
+            print("❌ Empleado no encontrado.")
+
+    def registrar_salida(self, codigo):
+        emp = next((e for e in self._empleados if e.codigo == codigo), None)
+        if emp:
+            emp.registrar_salida()
+        else:
+            print("❌ Empleado no encontrado.")
+
+    # Persistencia en JSON
+    def guardar_en_archivo(self, archivo: str):
+        with open(archivo, "w", encoding="utf-8") as f:
+            json.dump([emp.to_dict() for emp in self._empleados], f, indent=4)
+
+    def cargar_desde_archivo(self, archivo: str):
+        try:
+            with open(archivo, "r", encoding="utf-8") as f:
+                datos = json.load(f)
+                for d in datos:
+                    if d["tipo"] == "fijo":
+                        self._empleados.append(EmpleadoFijo.from_dict(d))
+                    elif d["tipo"] == "hora":
+                        self._empleados.append(EmpleadoPorHora.from_dict(d))
+                    elif d["tipo"] == "comision":
+                        self._empleados.append(EmpleadoComision.from_dict(d))
+        except FileNotFoundError:
+            print("⚠️ No se encontró el archivo, se inicia con empresa vacía.")
+
+
+# --- Programa principal ---
+def main():
+    empresa = Empresa("Mi Empresa")
+    empresa.cargar_desde_archivo("empleados.json")
+
+    # Menú
+    while True:
+        print("\n=== Menú de Empleados ===")
+        print("1. Agregar empleado fijo")
+        print("2. Agregar empleado por hora")
+        print("3. Agregar empleado por comisión")
+        print("4. Registrar entrada")
+        print("5. Registrar salida")
+        print("6. Listar empleados")
+        print("7. Guardar en archivo")
+        print("8. Salir")
+
+        opcion = input("Seleccione una opción: ")
+
+        if opcion == "1":
+            codigo = input("Código: ")
+            nombre = input("Nombre: ")
+            salario = float(input("Salario fijo: "))
+            empresa.agregar_empleado(EmpleadoFijo(codigo, nombre, salario))
+
+        elif opcion == "2":
+            codigo = input("Código: ")
+            nombre = input("Nombre: ")
+            horas = float(input("Horas trabajadas: "))
+            valor_hora = float(input("Valor por hora: "))
+            empresa.agregar_empleado(EmpleadoPorHora(codigo, nombre, horas, valor_hora))
+
+        elif opcion == "3":
+            codigo = input("Código: ")
+            nombre = input("Nombre: ")
+            salario_base = float(input("Salario base: "))
+            comision = float(input("Porcentaje de comisión: "))
+            empresa.agregar_empleado(EmpleadoComision(codigo, nombre, salario_base, comision))
+
+        elif opcion == "4":
+            codigo = input("Código del empleado: ")
+            empresa.registrar_entrada(codigo)
+
+        elif opcion == "5":
+            codigo = input("Código del empleado: ")
+            empresa.registrar_salida(codigo)
+
+        elif opcion == "6":
+            empresa.listar_empleados()
+
+        elif opcion == "7":
+            empresa.guardar_en_archivo("empleados.json")
+            print("✅ Datos guardados correctamente.")
+
+        elif opcion == "8":
+            print("Saliendo del sistema...")
+            break
+
+        else:
+            print("❌ Opción inválida.")
+
+
+if __name__ == "__main__":
+    main()
+------------------------ CODIGO 5 ---------------------------
+
+from abc import ABC, abstractmethod
+from datetime import datetime
+
+# --- ABSTRACCIÓN: define la interfaz común ---
+class Persona(ABC):
+    def __init__(self, codigo, nombre):
+        self.__codigo = codigo          # ENCAPSULAMIENTO: atributo privado
+        self.__nombre = nombre          # ENCAPSULAMIENTO: atributo privado
+
+    def get_codigo(self):
+        return self.__codigo
+
+    def set_codigo(self, codigo):
+        self.__codigo = codigo
+
+    def get_nombre(self):
+        return self.__nombre
+
+    def set_nombre(self, nombre):
+        self.__nombre = nombre
+
+    @abstractmethod
+    def mostrar_info(self):
+        pass
+
+# --- HERENCIA: Empleado es una Persona ---
+class Empleado(Persona):
+    def __init__(self, codigo, nombre, cargo):
+        super().__init__(codigo, nombre)
+        self.__cargo = cargo            # ENCAPSULAMIENTO
+        self.__hora_entrada = None      # ENCAPSULAMIENTO
+        self.__hora_salida = None       # ENCASULAMIENTO
+
+    def get_cargo(self):
+        return self.__cargo
+
+    def set_cargo(self, cargo):
+        self.__cargo = cargo
+
+    # POLIMORFISMO: método específico de empleado
+    def registrar_entrada(self):
+        self.__hora_entrada = datetime.now()
+        print(f"✅ Entrada registrada para {self.get_nombre()} ({self.__cargo}) a las {self.__hora_entrada.strftime('%H:%M:%S')}")
+
+    # POLIMORFISMO: método específico de empleado
+    def registrar_salida(self):
+        if not self.__hora_entrada:
+            print(f"❌ {self.get_nombre()} no ha registrado entrada.")
+            return
+        self.__hora_salida = datetime.now()
+        print(f"✅ Salida registrada para {self.get_nombre()} ({self.__cargo}) a las {self.__hora_salida.strftime('%H:%M:%S')}")
+
+    def mostrar_info(self):
+        entrada = self.__hora_entrada.strftime('%H:%M:%S') if self.__hora_entrada else "No registrada"
+        salida = self.__hora_salida.strftime('%H:%M:%S') if self.__hora_salida else "No registrada"
+        return (f"Código: {self.get_codigo()}, Nombre: {self.get_nombre()}, Cargo: {self.__cargo}, "
+                f"Entrada: {entrada}, Salida: {salida}")
+
+# --- Empresa que maneja empleados ---
+class Empresa:
+    def __init__(self):
+        self.__empleados = []           # ENCAPSULAMIENTO: lista privada
+
+    def agregar_empleado(self, empleado: Empleado):
+        self.__empleados.append(empleado)
+
+    def mostrar_empleados(self):
+        for empleado in self.__empleados:
+            print(empleado.mostrar_info())
+
+    def registrar_entrada(self, codigo):
+        empleado = next((e for e in self.__empleados if e.get_codigo() == codigo), None)
+        if empleado:
+            empleado.registrar_entrada()
+        else:
+            print("❌ Empleado no encontrado.")
+
+    def registrar_salida(self, codigo):
+        empleado = next((e for e in self.__empleados if e.get_codigo() == codigo), None)
+        if empleado:
+            empleado.registrar_salida()
+        else:
+            print("❌ Empleado no encontrado.")
+
+# --- Programa principal ---
+def main():
+    empresa = Empresa()
+    cantidad_empleados = int(input("Digite la cantidad de empleados: "))
+
+    for i in range(cantidad_empleados):
+        print(f"\nEmpleado {i+1}:")
+        codigo = input("Digite el código del empleado: ")
+        nombre = input("Digite el nombre del empleado: ")
+        cargo = input("Digite el cargo del empleado: ")
+        empleado = Empleado(codigo, nombre, cargo)
+        empresa.agregar_empleado(empleado)
+
+    while True:
+        print("\n--- Menú de Registro de Empleados ---")
+        print("1. Registrar entrada")
+        print("2. Registrar salida")
+        print("3. Listar empleados")
+        print("4. Salir")
+        opcion = input("Seleccione una opción: ")
+
+        if opcion == "1":
+            codigo = input("Ingrese código del empleado: ")
+            empresa.registrar_entrada(codigo)
+        elif opcion == "2":
+            codigo = input("Ingrese código del empleado: ")
+            empresa.registrar_salida(codigo)
+        elif opcion == "3":
+            empresa.mostrar_empleados()
+        elif opcion == "4":
+            print("Saliendo del sistema...")
+            break
+        else:
+            print("❌ Opción inválida. Intente nuevamente.")
+
+if __name__ == "__main__":
+    main()
+-------------------------------- CODIGO 6 -----------------------------
+
+from datetime import datetime
+
+class Empleado:
+    def __init__(self, codigo, nombre, cargo):
+        self.codigo = codigo
+        self.nombre = nombre
+        self.cargo = cargo
+        self.hora_entrada = None
+        self.hora_salida = None
+
+    def registrar_entrada(self):
+        self.hora_entrada = datetime.now()
+        print(f"✅ Entrada registrada para {self.nombre} ({self.cargo}) a las {self.hora_entrada.strftime('%H:%M:%S')}")
+
+    def registrar_salida(self):
+        if not self.hora_entrada:
+            print(f"❌ {self.nombre} no ha registrado entrada.")
+            return
+        self.hora_salida = datetime.now()
+        print(f"✅ Salida registrada para {self.nombre} ({self.cargo}) a las {self.hora_salida.strftime('%H:%M:%S')}")
+
+    def __str__(self):
+        entrada = self.hora_entrada.strftime('%H:%M:%S') if self.hora_entrada else "No registrada"
+        salida = self.hora_salida.strftime('%H:%M:%S') if self.hora_salida else "No registrada"
+        return f"Código: {self.codigo}, Nombre: {self.nombre}, Cargo: {self.cargo}, Entrada: {entrada}, Salida: {salida}"
+
+
+class Empresa:
+    def __init__(self):
+        self.empleados = []
+
+    def agregar_empleado(self, empleado):
+        self.empleados.append(empleado)
+
+    def mostrar_empleados(self):
+        for empleado in self.empleados:
+            print(empleado)
+
+    def registrar_entrada(self, codigo):
+        empleado = next((e for e in self.empleados if e.codigo == codigo), None)
+        if empleado:
+            empleado.registrar_entrada()
+        else:
+            print("❌ Empleado no encontrado.")
+
+    def registrar_salida(self, codigo):
+        empleado = next((e for e in self.empleados if e.codigo == codigo), None)
+        if empleado:
+            empleado.registrar_salida()
+        else:
+            print("❌ Empleado no encontrado.")
+
+
+def main():
+    empresa = Empresa()
+    cantidad_empleados = int(input("Digite la cantidad de empleados: "))
+
+    for i in range(cantidad_empleados):
+        print(f"\nEmpleado {i+1}:")
+        codigo = input("Digite el código del empleado: ")
+        nombre = input("Digite el nombre del empleado: ")
+        cargo = input("Digite el cargo del empleado: ")
+        empleado = Empleado(codigo, nombre, cargo)
+        empresa.agregar_empleado(empleado)
+
+    while True:
+        print("\n--- Menú de Asistencia de Empleados ---")
+        print("1. Registrar entrada")
+        print("2. Registrar salida")
+        print("3. Listar empleados")
+        print("4. Salir")
+        opcion = input("Seleccione una opción: ")
+
+        if opcion == "1":
+            codigo = input("Ingrese código del empleado: ")
+            empresa.registrar_entrada(codigo)
+        elif opcion == "2":
+            codigo = input("Ingrese código del empleado: ")
+            empresa.registrar_salida(codigo)
+        elif opcion == "3":
+            empresa.mostrar_empleados()
+        elif opcion == "4":
+            print("Saliendo del sistema...")
+            break
+        else:
+            print("❌ Opción inválida. Intente nuevamente.")
+
+
+if __name__ == "__main__":
+    main()
+------------------------------------ CODIGO 7 -----------------------------------
+
+import json
+from abc import ABC, abstractmethod
+from decimal import Decimal
+from datetime import datetime
+
+
+# --- Interfaz / Clase base ---
+class IEmpleado(ABC):
+    @abstractmethod
+    def calcular_salario(self) -> Decimal:
+        pass
+
+
+class EmpleadoBase(IEmpleado):
+    def __init__(self, identificacion: str, nombre: str):
+        self.identificacion = identificacion
+        self.nombre = nombre
+        self.hora_entrada = None
+        self.hora_salida = None
+        self.horas_trabajadas = Decimal(0)
+
+    # Registro de asistencia
+    def registrar_entrada(self):
+        self.hora_entrada = datetime.now()
+        print(f"✅ {self.nombre} registró entrada a las {self.hora_entrada.strftime('%H:%M:%S')}")
+
+    def registrar_salida(self):
+        if not self.hora_entrada:
+            print(f"❌ {self.nombre} no ha registrado entrada.")
+            return
+        self.hora_salida = datetime.now()
+        tiempo = self.hora_salida - self.hora_entrada
+        horas_decimal = Decimal(tiempo.total_seconds() / 3600)
+        self.horas_trabajadas += horas_decimal
+        print(f"✅ {self.nombre} registró salida a las {self.hora_salida.strftime('%H:%M:%S')} (Horas trabajadas: {horas_decimal:.2f})")
+        self.hora_entrada = None  # Reset para el próximo día
+
+    def __repr__(self):
+        entrada = self.hora_entrada.strftime('%H:%M:%S') if self.hora_entrada else "No registrada"
+        salida = self.hora_salida.strftime('%H:%M:%S') if self.hora_salida else "No registrada"
+        return f"{self.nombre} (ID: {self.identificacion}) | Entrada: {entrada}, Salida: {salida}, Horas acumuladas: {self.horas_trabajadas:.2f}"
+
+
+# --- Tipos de empleados ---
+class EmpleadoSueldoFijo(EmpleadoBase):
+    def __init__(self, identificacion, nombre, sueldo_fijo: Decimal):
+        super().__init__(identificacion, nombre)
+        self.sueldo_fijo = sueldo_fijo
+
+    def calcular_salario(self) -> Decimal:
+        return self.sueldo_fijo
+
+
+class EmpleadoXHora(EmpleadoBase):
+    def __init__(self, identificacion, nombre, sueldo_x_hora: Decimal):
+        super().__init__(identificacion, nombre)
+        self.sueldo_x_hora = sueldo_x_hora
+
+    def calcular_salario(self) -> Decimal:
+        return self.horas_trabajadas * self.sueldo_x_hora
+
+
+class EmpleadoXComision(EmpleadoBase):
+    def __init__(self, identificacion, nombre, sueldo_basico: Decimal, porcentaje: Decimal, ventas_totales: Decimal):
+        super().__init__(identificacion, nombre)
+        self.sueldo_basico = sueldo_basico
+        self.porcentaje = (porcentaje / 100) if porcentaje > 1 else porcentaje
+        self.ventas_totales = ventas_totales
+
+    def calcular_salario(self) -> Decimal:
+        return self.sueldo_basico + (self.ventas_totales * self.porcentaje)
+
+
+# --- Empresa ---
+class Empresa:
+    def __init__(self, nit, nombre, direccion):
+        self.nit = nit
+        self.nombre = nombre
+        self.direccion = direccion
+        self.empleados: list[EmpleadoBase] = []
+
+    def adicionar_empleado(self, empleado: EmpleadoBase):
+        self.empleados.append(empleado)
+
+    # Registro de asistencia
+    def registrar_entrada(self, identificacion):
+        emp = next((e for e in self.empleados if e.identificacion == identificacion), None)
+        if emp:
+            emp.registrar_entrada()
+        else:
+            print("❌ Empleado no encontrado.")
+
+    def registrar_salida(self, identificacion):
+        emp = next((e for e in self.empleados if e.identificacion == identificacion), None)
+        if emp:
+            emp.registrar_salida()
+        else:
+            print("❌ Empleado no encontrado.")
+
+    # Mostrar información
+    def listar_empleados(self):
+        for e in self.empleados:
+            print(e)
+
+    # Nómina opcional
+    def calcular_nomina_total(self):
+        total = sum(e.calcular_salario() for e in self.empleados)
+        print(f"Nómina total: {total:.2f}")
+
+    # Persistencia en JSON
+    def guardar_en_archivo(self, archivo):
+        with open(archivo, "w", encoding="utf-8") as f:
+            json.dump([{"tipo": e.__class__.__name__, "identificacion": e.identificacion, "nombre": e.nombre,
+                        "horas_trabajadas": float(e.horas_trabajadas),
+                        "sueldo_fijo": float(e.sueldo_fijo) if isinstance(e, EmpleadoSueldoFijo) else None,
+                        "sueldo_x_hora": float(e.sueldo_x_hora) if isinstance(e, EmpleadoXHora) else None,
+                        "sueldo_basico": float(e.sueldo_basico) if isinstance(e, EmpleadoXComision) else None,
+                        "porcentaje": float(e.porcentaje) if isinstance(e, EmpleadoXComision) else None,
+                        "ventas_totales": float(e.ventas_totales) if isinstance(e, EmpleadoXComision) else None
+                        } for e in self.empleados], f, indent=4)
+
+    def cargar_desde_archivo(self, archivo):
+        try:
+            with open(archivo, "r", encoding="utf-8") as f:
+                datos = json.load(f)
+                for d in datos:
+                    tipo = d["tipo"]
+                    if tipo == "EmpleadoSueldoFijo":
+                        e = EmpleadoSueldoFijo(d["identificacion"], d["nombre"], Decimal(d["sueldo_fijo"]))
+                    elif tipo == "EmpleadoXHora":
+                        e = EmpleadoXHora(d["identificacion"], d["nombre"], Decimal(d["sueldo_x_hora"]))
+                        e.horas_trabajadas = Decimal(d["horas_trabajadas"])
+                    elif tipo == "EmpleadoXComision":
+                        e = EmpleadoXComision(d["identificacion"], d["nombre"], Decimal(d["sueldo_basico"]),
+                                              Decimal(d["porcentaje"]), Decimal(d["ventas_totales"]))
+                        e.horas_trabajadas = Decimal(d["horas_trabajadas"])
+                    self.empleados.append(e)
+        except FileNotFoundError:
+            print("⚠️ No se encontró el archivo, se inicia con empresa vacía.")
+
+
+# --- Programa principal ---
+def main():
+    empresa = Empresa("123", "Acme Inc.", "805 Silicon Valley")
+    empresa.cargar_desde_archivo("empleados.json")
+
+    while True:
+        print("\n=== Menú de Registro de Entrada/Salida ===")
+        print("1. Agregar empleado sueldo fijo")
+        print("2. Agregar empleado por hora")
+        print("3. Agregar empleado por comisión")
+        print("4. Registrar entrada")
+        print("5. Registrar salida")
+        print("6. Listar empleados")
+        print("7. Calcular nómina total")
+        print("8. Guardar y salir")
+
+        opcion = input("Seleccione una opción: ")
+
+        if opcion == "1":
+            identificacion = input("Identificación: ")
+            nombre = input("Nombre: ")
+            sueldo_fijo = Decimal(input("Sueldo fijo: "))
+            empresa.adicionar_empleado(EmpleadoSueldoFijo(identificacion, nombre, sueldo_fijo))
+
+        elif opcion == "2":
+            identificacion = input("Identificación: ")
+            nombre = input("Nombre: ")
+            sueldo_x_hora = Decimal(input("Sueldo por hora: "))
+            empresa.adicionar_empleado(EmpleadoXHora(identificacion, nombre, sueldo_x_hora))
+
+        elif opcion == "3":
+            identificacion = input("Identificación: ")
+            nombre = input("Nombre: ")
+            sueldo_basico = Decimal(input("Sueldo básico: "))
+            porcentaje = Decimal(input("Porcentaje: "))
+            ventas_totales = Decimal(input("Ventas totales: "))
+            empresa.adicionar_empleado(EmpleadoXComision(identificacion, nombre, sueldo_basico, porcentaje, ventas_totales))
+
+        elif opcion == "4":
+            identificacion = input("Ingrese identificación del empleado: ")
+            empresa.registrar_entrada(identificacion)
+
+        elif opcion == "5":
+            identificacion = input("Ingrese identificación del empleado: ")
+            empresa.registrar_salida(identificacion)
+
+        elif opcion == "6":
+            empresa.listar_empleados()
+
+        elif opcion == "7":
+            empresa.calcular_nomina_total()
+
+        elif opcion == "8":
+            empresa.guardar_en_archivo("empleados.json")
+            print("✅ Datos guardados. Saliendo del sistema...")
+            break
+
+        else:
+            print("❌ Opción inválida.")
+
+
+if __name__ == "__main__":
+    main()
